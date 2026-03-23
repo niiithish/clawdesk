@@ -89,8 +89,8 @@ interface WebSocketClient {
 
 #### Day 15-17: Chat Screen
 - [ ] Create ChatScreen component
-- [ ] Implement MessageList (virtualized)
-- [ ] Create MessageBubble component
+- [ ] Implement MessageList using FlashList (virtualized)
+- [ ] Create MessageBubble component (memoized)
   - User messages (right-aligned)
   - Agent messages (left-aligned)
 - [ ] Add MessageInput component
@@ -101,6 +101,72 @@ interface WebSocketClient {
 - `src/features/chat/MessageList.tsx`
 - `src/features/chat/MessageBubble.tsx`
 - `src/features/chat/MessageInput.tsx`
+
+**Performance Guidelines:**
+- Use FlashList instead of ScrollView for message list
+- Pass primitives (messageId, content, timestamp, isUser) to MessageBubble instead of full message object
+- Use `getItemType` if supporting different message types (text, image, system)
+- Memoize MessageBubble with `memo()` for efficient re-rendering
+- Use Zustand selectors in MessageBubble instead of passing data from parent
+- Keep MessageBubble lightweight - no heavy computations or queries inside
+
+**Example MessageBubble:**
+```typescript
+import React, { memo } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+
+interface MessageBubbleProps {
+  messageId: string;
+  content: string;
+  timestamp: number;
+  isUser: boolean;
+}
+
+export const MessageBubble = memo(function MessageBubble({
+  messageId,
+  content,
+  timestamp,
+  isUser,
+}: MessageBubbleProps) {
+  // Derive styles inside component for memoization efficiency
+  const bubbleStyle = isUser ? styles.userBubble : styles.agentBubble;
+  
+  return (
+    <View style={[styles.container, isUser ? styles.userContainer : styles.agentContainer]}>
+      <View style={bubbleStyle}>
+        <Text style={styles.text}>{content}</Text>
+      </View>
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 8,
+  },
+  userContainer: {
+    alignItems: 'flex-end',
+  },
+  agentContainer: {
+    alignItems: 'flex-start',
+  },
+  userBubble: {
+    backgroundColor: '#007AFF',
+    borderRadius: 16,
+    padding: 12,
+    maxWidth: '80%',
+  },
+  agentBubble: {
+    backgroundColor: '#E5E5EA',
+    borderRadius: 16,
+    padding: 12,
+    maxWidth: '80%',
+  },
+  text: {
+    color: '#000',
+  },
+});
+```
 
 #### Day 18-19: Markdown Rendering
 - [ ] Install react-native-markdown-display
@@ -169,7 +235,46 @@ interface WebSocketClient {
 - [ ] Implement pull-to-refresh
 - [ ] Add connection status indicator
 - [ ] Dark/light theme support
-- [ ] Animations and transitions
+- [ ] Animations and transitions (using Reanimated)
+
+**Animation Guidelines:**
+- Use `GestureDetector` with `Gesture.Tap()` for button press animations
+- Animate only `transform` and `opacity` (GPU-accelerated)
+- Store press state in shared values, derive scale via `interpolate`
+- Example animated button:
+```typescript
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  interpolate,
+  runOnJS,
+} from 'react-native-reanimated';
+
+function AnimatedButton({ onPress, children }: Props) {
+  const pressed = useSharedValue(0);
+
+  const tap = Gesture.Tap()
+    .onBegin(() => pressed.set(withTiming(1)))
+    .onFinalize(() => pressed.set(withTiming(0)))
+    .onEnd(() => runOnJS(onPress)());
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { scale: interpolate(pressed.get(), [0, 1], [1, 0.95]) },
+    ],
+  }));
+
+  return (
+    <GestureDetector gesture={tap}>
+      <Animated.View style={animatedStyle}>
+        {children}
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+```
 
 ### Week 7: Additional Features
 

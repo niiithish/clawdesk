@@ -217,7 +217,7 @@ export class WebSocketClient {
 // src/App.tsx
 
 import React, { useState } from 'react';
-import { View, Text, Button, TextInput } from 'react-native';
+import { View, Text, Button, TextInput, StyleSheet } from 'react-native';
 import { WebSocketClient } from './core/connection/WebSocketClient';
 
 export default function App() {
@@ -237,14 +237,14 @@ export default function App() {
   };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 20 }}>
-      <Text style={{ fontSize: 20, marginBottom: 20 }}>Clawdesk Test</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>Clawdesk Test</Text>
       
       <Text>Gateway URL:</Text>
       <TextInput
         value={url}
         onChangeText={setUrl}
-        style={{ borderWidth: 1, padding: 10, marginVertical: 10 }}
+        style={styles.input}
       />
       
       <Text>Token:</Text>
@@ -252,15 +252,35 @@ export default function App() {
         value={token}
         onChangeText={setToken}
         secureTextEntry
-        style={{ borderWidth: 1, padding: 10, marginVertical: 10 }}
+        style={styles.input}
       />
       
       <Button title="Connect" onPress={connect} />
       
-      <Text style={{ marginTop: 20 }}>Status: {status}</Text>
+      <Text style={styles.status}>Status: {status}</Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 20,
+  },
+  title: {
+    fontSize: 20,
+    marginBottom: 20,
+  },
+  input: {
+    borderWidth: 1,
+    padding: 10,
+    marginVertical: 10,
+  },
+  status: {
+    marginTop: 20,
+  },
+});
 ```
 
 ### 3. Run the App

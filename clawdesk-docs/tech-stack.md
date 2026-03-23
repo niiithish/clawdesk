@@ -16,10 +16,15 @@
 | `react-native-websocket` | Native WebSocket implementation |
 
 ### State Management
-| Library | Purpose |
-|---------|---------|
-| **Zustand** | State management (recommended) |
-| **Redux Toolkit** | Alternative state management |
+| Library | Purpose | Best Practice |
+|---------|---------|---------------|
+| **Zustand** | State management (recommended) | Use selectors instead of Context in list items |
+| **Redux Toolkit** | Alternative state management | - |
+
+> **State Management Guidelines:**
+> - Use Zustand selectors (e.g., `useStore(s => s.items.has(id))`) instead of React Context in list items
+> - Minimize state variables - derive values during render when possible
+> - Use `undefined` as initial state with nullish coalescing for reactive fallbacks
 
 ### Storage
 | Library | Purpose |
@@ -34,13 +39,28 @@
 | **React Native Paper** | Material Design components |
 | **react-native-markdown-display** | Markdown rendering |
 | **react-native-vector-icons** | Icon library |
-| **react-native-gesture-handler** | Gestures |
-| **react-native-reanimated** | Animations |
+| **expo-image** | Optimized image loading (recommended) |
+| **zeego** | Native menus and context menus |
+
+### Animation & Gestures
+| Library | Purpose | Best Practice |
+|---------|---------|---------------|
+| **react-native-reanimated** | Animations | Use `useDerivedValue` over `useAnimatedReaction` |
+| **react-native-gesture-handler** | Gestures | Use `GestureDetector` with `Gesture.Tap()` for press animations |
+
+> **Animation Guidelines:**
+> - Animate only `transform` and `opacity` (GPU-accelerated)
+> - Use `GestureDetector` with shared values instead of `Pressable` for animated press states
+> - Store state (e.g., `pressed`) in shared values, derive visuals via `interpolate`
 
 ### Navigation
 | Library | Purpose |
 |---------|---------|
-| **React Navigation 6** | Screen navigation |
+| **@react-navigation/native-stack** | Native stack navigator (preferred) |
+| **@react-navigation/native** | Navigation core |
+| **react-native-bottom-tabs** | Native bottom tabs (future) |
+
+> **Note:** Use `@react-navigation/native-stack` instead of `@react-navigation/stack` for better native performance and platform-appropriate UI (UINavigationController on iOS, Fragment on Android).
 
 ### QR Code
 | Library | Purpose |
@@ -48,6 +68,19 @@
 | **react-native-camera** | Camera access |
 | **react-native-qrcode-scanner** | QR code scanning |
 | **react-native-qrcode-svg** | QR code generation |
+
+### List Performance
+| Library | Purpose | When to Use |
+|---------|---------|-------------|
+| **@shopify/flash-list** | Virtualized list | Any scrollable list (recommended) |
+| **@legendapp/list** | Alternative virtualizer | High-performance lists |
+
+> **List Performance Guidelines:**
+> - Always use FlashList/LegendList instead of ScrollView with mapped children
+> - Pass primitives to list items for effective memoization
+> - Hoist callbacks to root of list, pass item IDs to children
+> - Use `getItemType` for heterogeneous lists (different message types)
+> - Avoid inline style objects in renderItem
 
 ### WebRTC (Future)
 | Library | Purpose |
@@ -139,6 +172,12 @@ clawdesk/
     "react-native-paper": "^5.10.0",
     "react-native-markdown-display": "^7.0.0",
     "@react-navigation/native": "^6.1.0",
+    "@react-navigation/native-stack": "^6.9.0",
+    "@shopify/flash-list": "^1.6.0",
+    "expo-image": "^1.5.0",
+    "react-native-reanimated": "^3.5.0",
+    "react-native-gesture-handler": "^2.12.0",
+    "zeego": "^1.0.0",
     "react-native-camera": "^4.2.1",
     "react-native-qrcode-scanner": "^1.5.0"
   },

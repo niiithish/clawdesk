@@ -212,6 +212,48 @@ Remote Access:
 | UI update on new message | < 16ms (60fps) |
 | Cache query time | < 50ms |
 
+## React Native Performance Guidelines
+
+### List Performance (Critical)
+- **Use FlashList** for message lists instead of ScrollView
+- **Pass primitives** to list items (messageId, content, timestamp) instead of full objects
+- **Memoize components** with `memo()` for efficient re-renders
+- **Hoist callbacks** to list root, pass IDs to children
+- **Avoid inline styles** in renderItem - use StyleSheet.create
+- **Use getItemType** if messages have different layouts (text, image, system)
+- **Keep list items lightweight** - no data fetching or heavy computations inside
+
+### State Management
+- **Use Zustand selectors** instead of React Context in list items
+- **Derive values** during render instead of storing in state
+- **Use `undefined` as initial state** with nullish coalescing for reactive fallbacks
+- **Minimize context usage** - prefer Zustand for shared state
+
+### Navigation
+- **Use native-stack navigator** instead of JS stack for better performance
+- Use `@react-navigation/native-stack` instead of `@react-navigation/stack`
+
+### Animations
+- **Animate only transform and opacity** (GPU-accelerated)
+- **Use GestureDetector** with shared values instead of Pressable for press animations
+- **Store state** (pressed, progress) in shared values, derive visuals via interpolate
+- **Use useDerivedValue** instead of useAnimatedReaction for computed animations
+
+### Images
+- **Use expo-image** for optimized image loading with caching and blurhash placeholders
+- Request appropriately-sized images (2x display size for retina)
+- Use priority and cachePolicy props for control
+
+### Styling
+- **Use StyleSheet.create** instead of inline style objects
+- **Use gap** instead of margin for spacing between elements
+- **Use CSS box-shadow** string syntax for shadows
+- **Avoid multiple font sizes** - use weight and color for emphasis
+
+### Rendering
+- **Never use && with potentially falsy values** (0, "") - use ternary or !!
+- **Wrap strings in Text components** - React Native crashes if strings are direct children of View
+
 ## References
 
 - [React Native Architecture](https://reactnative.dev/docs/architecture-overview)
